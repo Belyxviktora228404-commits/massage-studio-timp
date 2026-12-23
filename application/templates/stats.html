@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% set title='Статистика студии' %}
+{% block content %}<h1>{{ title }}</h1>
+<div class="grid">{% for k,name in states.items() %}<article><small>{{ name }}</small><h2>{{ counts.get(k,0) }}</h2></article>{% endfor %}</div>
+<h2>Завершённые сеансы по техникам</h2>
+{% for name,total in popular %}<div class="row line"><b>{{ name }}</b><progress value="{{ total }}" max="{{ popular[0].total }}"></progress>{{ total }}</div>{% else %}Нет завершённых сеансов.{% endfor %}{% endblock %}

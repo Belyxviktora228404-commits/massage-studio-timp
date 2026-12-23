@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% set title='Регистрация' if register else 'Вход в кабинет' %}
+{% block content %}
+<div class="hero"><form method="post" class="stack">{{ csrf() }}
+<small>Студия массажа</small><h1>{{ title }}</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<label>Логин<input name="username" maxlength="40" autocomplete="username" required {% if register %}minlength="3" pattern="[A-Za-z0-9._\-]+" placeholder="Латиница, цифры, точка, дефис или _"{% endif %}></label>
+{% if register %}<label>Телефон по желанию<input name="phone" type="tel" placeholder="+70000000000" pattern="\+?[0-9]{10,15}"></label>{% endif %}
+<label>Пароль<input name="password" type="password" maxlength="128" required {% if register %}minlength="8" placeholder="От 8 символов" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}></label>
+<button>{{ 'Создать профиль' if register else 'Войти' }}</button>
+<a href="{{ '/login' if register else '/register' }}">{{ 'Уже есть профиль? Войти' if register else 'Создать профиль клиента' }}</a>
+</form><img src="/static/studio.svg" alt=""></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% set title='Мои записи' if current_user.role=='client' else 'Расписание сеансов' %}
+{% block content %}
+<div class="row"><h1>{{ title }}</h1>{% if role=='client' %}<a class="btn" href="/book">Новая запись +</a>{% endif %}</div>
+{% for a in rows.items %}
+<article class="row">
+<div><small>№ {{ a.id }} · {{ a.starts_at|stamp }} – {{ a.ends_at.strftime('%H:%M') }}</small>
+<h3>{{ a.technique.name }}</h3>
+{% if role!='client' %}Клиент {{ a.client.username }} · {% endif %}Мастер {{ a.shift.employee.name }} · {{ ('Абонемент № ' ~ a.subscription_id) if a.subscription_id else a.price|rub }}</div>
+<span class="tag {{ a.status }}">{{ states[a.status] }}</span>
+{% if a.status in active_states %}<div class="actions">
+{% if role=='employee' %}<a href="/appointments/{{ a.id }}/health">Анкета</a>
+{% if a.status=='booked' %}{{ action('/appointments/'~a.id~'/status','Уточнить','status','clarify') }}{% endif %}
+{{ action('/appointments/'~a.id~'/status','Завершить','status','completed','Подтвердить проведение сеанса?') }}
+{% endif %}{{ action('/appointments/'~a.id~'/status','Отменить','status','cancelled','Отменить запись?') }}</div>{% endif %}
+</article>{% else %}<section>Записей пока нет.</section>{% endfor %}
+{{ pager(rows) }}{% endblock %}

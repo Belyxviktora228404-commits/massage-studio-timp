@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title|default('Студия массажа') }} · Тише</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/ui.js"></script>
+</head><body>
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro action(url, caption, field='', value='', confirm='') %}
+<form method="post" action="{{ url }}" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>{{ csrf() }}
+{% if field %}<input type="hidden" name="{{ field }}" value="{{ value }}">{% endif %}<button>{{ caption }}</button></form>
+{% endmacro %}
+{% macro pager(rows) %}{% if rows.pages>1 %}
+<div class="row">{% if rows.has_prev %}<a href="?page={{ rows.prev_num }}">← Назад</a>{% endif %}
+{{ rows.page }} из {{ rows.pages }}
+{% if rows.has_next %}<a href="?page={{ rows.next_num }}">Далее →</a>{% endif %}</div>{% endif %}{% endmacro %}
+{% set role=current_user.role if current_user.is_authenticated else '' %}
+<header><div class="wrap row"><a class="brand" href="/">тише<span> ·</span></a>
+<nav><a href="/catalog">Техники</a><a href="/catalog#plans">Абонементы</a>
+{% if role %}<a href="/dashboard">{{ current_user.username }}</a>{{ action('/logout','Выйти') }}
+{% else %}<a href="/login">Войти</a><a class="btn" href="/register">Регистрация</a>{% endif %}</nav></div></header>
+<main class="wrap">
+{% set links={'client':[('/dashboard','Мои записи'),('/book','Записаться'),('/subscriptions','Мои абонементы'),('/health','Анкета')],
+'employee':[('/staff','Мои сеансы'),('/staff/shifts','Смены')],
+'admin':[('/admin','Записи'),('/admin/schedule','Смены'),('/admin/catalog','Услуги и тарифы'),('/admin/subscriptions','Абонементы'),('/admin/users','Пользователи'),('/admin/audit','Журнал'),('/admin/stats','Статистика')]} %}
+{% if role %}<nav class="tabs">{% for path,name in links[role] %}<a href="{{ path }}" {% if request.path==path %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>{% endif %}
+{% for msg in get_flashed_messages() %}<p role="status">{{ msg }}</p>{% endfor %}
+{% block content %}{% endblock %}
+</main><footer class="wrap row"><span>Тише · Студия массажа</span><span>Учебная версия · Время московское</span></footer>
+</body></html>

@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% set title='Ошибка ' ~ code %}
+{% block content %}<section><small>{{ title }}</small><h1>{{ message }}</h1>
+<a class="btn" href="{{ '/dashboard' if role else '/' }}">{{ 'В кабинет' if role else 'На главную' }}</a></section>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% set title='Услуги и тарифы' %}
+{% block content %}<h1>{{ title }}</h1>
+{% for kind,caption,items in [('techniques','Техники',techniques),('plans','Тарифы',plans)] %}
+<h2>{{ caption }}</h2>
+{% for item in [none]+items %}{% set url='/admin/'~kind~('/'~item.id if item else '') %}
+<details class="line"><summary>{{ (item.name~' · '~item.price|rub~(' · Архив' if not item.active else '')) if item else '+ Добавить' }}</summary>
+<form method="post" class="stack" action="{{ url }}">{{ csrf() }}
+<label>Название<input name="name" required maxlength="80" value="{{ item.name }}"></label>
+{% if kind=='techniques' %}
+<label>Описание<textarea required maxlength="320" name="description">{{ item.description }}</textarea></label>
+<label>Минуты<input type="number" step="15" min="15" max="120" required name="duration" value="{{ item.duration }}"></label>
+{% else %}<label>Посещения<input required type="number" name="visits" min="1" max="1000" value="{{ item.visits }}"></label>
+<label>Срок в днях<input required type="number" name="days" min="1" max="3650" value="{{ item.days }}"></label>{% endif %}
+<label>Цена в рублях<input required type="number" min="1" name="price" value="{{ item.price }}"></label>
+<button>Сохранить</button></form>
+{% if item %}{{ action(url,'В архив' if item.active else 'Восстановить','active',0 if item.active else 1) }}{% endif %}
+</details>{% endfor %}{% endfor %}{% endblock %}

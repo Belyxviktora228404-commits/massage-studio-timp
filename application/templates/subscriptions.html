@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% set title='Абонементы' %}
+{% block content %}<div class="row"><h1>{{ title }}</h1>{% if role=='client' %}<a class="btn" href="/catalog#plans">Выбрать тариф</a>{% endif %}</div>
+<div class="grid">{% for s in rows.items %}<article>
+<small>№ {{ s.id }} · {{ s.client.username }} · {{ s.price|rub }}</small><h3>{{ s.plan.name }}</h3>
+<p>{{ 'Истёк' if s.expires_at <= now() else 'Действует до' }} {{ s.expires_at|stamp }}</p>
+<b>Доступно {{ s.available }} · Резерв {{ s.reserved }}</b>
+{% if role=='client' %}<details><summary>История операций</summary>
+{% for e in events if e.subscription_id==s.id %}<p>{{ e.created_at|stamp }}<br>{{ operations[e.action] }} {{ '%+d'|format(e.delta) if e.delta else '' }} {{ '· № '~e.appointment_id if e.appointment_id else '' }}</p>{% endfor %}</details>
+{% else %}<form class="stack" method="post" action="/admin/subscriptions/{{ s.id }}" data-confirm="Изменить остаток посещений?">{{ csrf() }}
+<label>Изменить на<input type="number" name="delta" min="-1000" max="1000" required placeholder="Например, −1 или 2"></label><button>Применить</button></form>{% endif %}
+</article>{% else %}<p>Вы пока не оформили абонемент.</p>{% endfor %}</div>{{ pager(rows) }}{% endblock %}

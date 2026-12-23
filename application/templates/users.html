@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% set title='Пользователи' %}
+{% block content %}<h1>{{ title }}</h1>
+<p>Для назначения мастера создайте отдельный профиль без анкеты, записей и абонементов. Изменение прав завершает открытые сеансы.</p>
+{% for u in rows.items %}<div class="row line"><strong>№ {{ u.id }} · {{ u.username }}</strong>{{ roles[u.role] }}
+<span class="tag {{ '' if u.active else 'cancelled' }}">{{ 'Активен' if u.active else 'Отключён' }}</span>
+{% if u.role!='admin' %}<div class="actions">
+{{ action('/admin/users/'~u.id,'Отключить' if u.active else 'Включить','active',0 if u.active else 1,'Изменить доступ?') }}
+{{ action('/admin/users/'~u.id,'Назначить мастером' if u.role=='client' else 'Вернуть роль клиента','role','employee' if u.role=='client' else 'client','Изменить роль пользователя?') }}</div>{% endif %}</div>{% endfor %}{{ pager(rows) }}{% endblock %}

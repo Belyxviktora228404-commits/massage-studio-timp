@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero"><div><small>Студия массажа · Курск</small><h1>Пора сделать<br><em>паузу.</em></h1>
+<p>Выберите массаж под свой ритм. Полчаса для уставших плеч или целый час для себя.</p>
+<a class="btn" href="{{ '/book' if role=='client' else '/catalog' }}">{{ 'Записаться' if role=='client' else 'Выбрать массаж' }} &nbsp; ↗</a></div>
+<img src="/static/studio.svg" alt="Натюрморт с веточкой, массажными камнями и флаконом масла"></div>
+<div class="row"><h2>Техники массажа</h2><a href="/catalog">Весь каталог →</a></div>
+{% include "_techniques.html" %}
+{% endblock %}

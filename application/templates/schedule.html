@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% set title='Предстоящие смены' %}
+{% block content %}<h1>{{ title }}</h1>
+{% if role=='admin' %}<article><form method="post" class="actions">{{ csrf() }}
+<label>Мастер<select required name="employee_id">{% for w in workers %}<option value="{{ w.id }}">{{ w.name }}</option>{% endfor %}</select></label>
+<label>Начало<input required type="datetime-local" step="900" name="starts_at"></label>
+<label>Конец<input required type="datetime-local" step="900" name="ends_at"></label><button>Добавить смену</button></form></article>{% endif %}
+{% for s in rows.items %}<div class="row line"><b>{{ s.employee.name }}</b>{{ s.starts_at|stamp }} – {{ s.ends_at.strftime('%H:%M') }}
+{% if role=='admin' %}{{ action('/admin/schedule/'~s.id~'/delete','Удалить',confirm='Удалить пустую смену?') }}{% endif %}</div>{% else %}Нет запланированных смен.{% endfor %}{{ pager(rows) }}{% endblock %}

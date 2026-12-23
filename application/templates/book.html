@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% set title='Запись на массаж' %}
+{% block content %}<h1>{{ title }}</h1>
+<form class="actions" method="get">
+<label>Техника<select name="technique_id">{% for t in techniques %}<option value="{{ t.id }}" {% if t.id==tech.id %}selected{% endif %}>{{ t.name }} · {{ t.duration }} мин · {{ t.price|rub }}</option>{% endfor %}</select></label>
+<label>Дата<input type="date" name="date" required min="{{ today }}" value="{{ day }}"></label><button>Показать время</button></form>
+<nav class="week">{% for d in week %}<a href="?technique_id={{ tech.id }}&date={{ d }}" {% if loop.first %}aria-current="page"{% endif %}>{{ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][d.weekday()] }}<br>{{ d.strftime('%d.%m') }}</a>{% endfor %}</nav>
+{% for shift,times in slots.items() %}
+<article><form method="post">{{ csrf() }}<input type="hidden" name="shift_id" value="{{ shift.id }}"><input type="hidden" name="technique_id" value="{{ tech.id }}">
+<h3>{{ shift.employee.name }} · {{ day.strftime('%d.%m') }}</h3>
+<div class="times">{% for t in times %}<label><input type="radio" name="starts_at" value="{{ t.isoformat() }}" required><span>{{ t.strftime('%H:%M') }}</span></label>{% endfor %}</div>
+<div class="actions"><label>Оплата<select name="subscription_id"><option value="">Разовый сеанс · {{ tech.price|rub }}</option>
+{% for s in subs %}<option value="{{ s.id }}">{{ s.plan.name }} № {{ s.id }} · доступно {{ s.available }} · до {{ s.expires_at|stamp }}</option>{% endfor %}</select></label>
+<button>Записаться</button><a href="/health">Заполнить анкету</a></div></form></article>
+{% else %}<p>На эту дату нет свободного времени. Выберите другой день.</p>{% endfor %}{% endblock %}

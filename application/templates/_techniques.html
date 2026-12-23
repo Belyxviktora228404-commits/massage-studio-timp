@@ -1,0 +1,7 @@
+<div class="grid">{% for t in techniques %}<article class="card">
+<svg viewBox="0 0 90 60" width="72" height="48" aria-hidden="true" fill="none" stroke="currentColor">
+{% for n in range(7) %}<ellipse cx="45" cy="30" rx="{{ 35-n*3 }}" ry="{{ 12+n }}" transform="rotate({{ (loop.index*6 + t.id*42)%180 }} 45 30)"/>{% endfor %}</svg>
+<h3>{{ t.name }}</h3><p>{{ t.description }}</p>
+<div class="row"><b>{{ t.duration }} мин · {{ t.price|rub }}</b>
+{% if role in ('','client') %}<a href="{{ '/book?technique_id='~t.id if role else '/login' }}">Записаться ↗</a>{% endif %}</div>
+</article>{% else %}<p>Список техник пока пуст.</p>{% endfor %}</div>

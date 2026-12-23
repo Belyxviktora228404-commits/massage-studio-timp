@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% set title='Журнал действий' %}
+{% block content %}<h1>{{ title }}</h1>
+<div class="scroll"><table><thead><tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Объект</th><th>Результат</th></tr></thead>
+<tbody>{% for e in rows.items %}<tr><td>{{ e.created_at|stamp }}</td><td>{{ e.user.username if e.user else 'Гость' }}</td><td>{{ e.action }}</td><td>{{ e.object_id or '—' }}</td><td><span class="tag {{ e.outcome }}">{{ {'ok':'Успешно','denied':'Отказ','error':'Ошибка'}.get(e.outcome,e.outcome) }}</span></td></tr>{% endfor %}</tbody></table></div>{{ pager(rows) }}{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% set title='Техники массажа' %}
+{% block content %}<h1>{{ title }}</h1>{% include "_techniques.html" %}
+<h2 id="plans">Абонементы</h2><p>Один сеанс любой техники за одно посещение. Учебная покупка без оплаты.</p>
+<div class="grid">{% for p in plans %}<article><small>Посещений {{ p.visits }} · {{ p.days }} дней</small><h3>{{ p.name }}</h3>
+<div class="row"><b>{{ p.price|rub }}</b>
+{% if role=='client' %}{{ action('/subscriptions','Оформить','plan_id',p.id,'Оформить учебный абонемент?') }}{% elif not role %}<a href="/login">Войти для покупки</a>{% endif %}</div></article>{% endfor %}</div>{% endblock %}

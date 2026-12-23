@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% set title='Анкета клиента' %}
+{% block content %}<section class="narrow"><small>{{ 'Запись № '~visit.id~' · '~visit.client.username if visit else 'Личная анкета' }}</small>
+<h1>Противопоказания</h1>
+{% if visit %}<p class="note">{{ value or 'Анкета не заполнена.' }}</p><a href="/staff">← К сеансам</a>
+{% else %}<p>Доступ к сведениям есть у вас и у назначенного мастера, пока запись активна. В учебной версии используйте вымышленные данные.</p>
+<form class="stack" method="post">{{ csrf() }}<label>Что важно знать мастеру<textarea name="text" rows="6" maxlength="1000" required>{{ value }}</textarea></label>
+<button>Сохранить</button></form>
+{% if value %}{{ action('/health','Удалить анкету','text','','Удалить все сведения из анкеты?') }}{% endif %}
+{% endif %}</section>{% endblock %}
