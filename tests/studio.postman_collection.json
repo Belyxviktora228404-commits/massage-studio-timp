@@ -1,0 +1,483 @@
+{
+  "info": {
+    "name": "Студия массажа — права и сессии",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Только для новой тестовой схемы. Задайте локальные переменные baseUrl и password, отключите автоматические переходы."
+  },
+  "item": [
+    {
+      "name": "Клиент — форма входа",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/login"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const token = pm.response.text().match(/name=[\"']csrf_token[\"'][^>]*value=[\"']([^\"']+)/);",
+              "pm.test(\"Токен получен\", () => pm.expect(token).to.be.ok);",
+              "if (token) pm.collectionVariables.set(\"csrf\", token[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиент — вход",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/login",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrf_token",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "client",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиент — обновление токена",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const token = pm.response.text().match(/name=[\"']csrf_token[\"'][^>]*value=[\"']([^\"']+)/);",
+              "pm.test(\"Токен получен\", () => pm.expect(token).to.be.ok);",
+              "if (token) pm.collectionVariables.set(\"csrf\", token[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиент — выход без токена",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/logout",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": []
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиент — сеанс сохранён",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиент — создание услуги",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/techniques",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrf_token",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "name",
+              "value": "NewmanQA51",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "Контроль каталога",
+              "type": "text"
+            },
+            {
+              "key": "duration",
+              "value": "30",
+              "type": "text"
+            },
+            {
+              "key": "price",
+              "value": "1200",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиент — проверка каталога",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/catalog"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Услуги нет\", () => pm.expect(pm.response.text()).not.to.include(\"NewmanQA51\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиент — выход",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/logout",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrf_token",
+              "value": "{{csrf}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Клиент — кабинет закрыт",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dashboard"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Администратор — форма входа",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/login"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const token = pm.response.text().match(/name=[\"']csrf_token[\"'][^>]*value=[\"']([^\"']+)/);",
+              "pm.test(\"Токен получен\", () => pm.expect(token).to.be.ok);",
+              "if (token) pm.collectionVariables.set(\"csrf\", token[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Администратор — вход",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/login",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrf_token",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "admin",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Администратор — обновление токена",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const token = pm.response.text().match(/name=[\"']csrf_token[\"'][^>]*value=[\"']([^\"']+)/);",
+              "pm.test(\"Токен получен\", () => pm.expect(token).to.be.ok);",
+              "if (token) pm.collectionVariables.set(\"csrf\", token[1]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Администратор — создание услуги",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/admin/techniques",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrf_token",
+              "value": "{{csrf}}",
+              "type": "text"
+            },
+            {
+              "key": "name",
+              "value": "NewmanQA51",
+              "type": "text"
+            },
+            {
+              "key": "description",
+              "value": "Контроль каталога",
+              "type": "text"
+            },
+            {
+              "key": "duration",
+              "value": "30",
+              "type": "text"
+            },
+            {
+              "key": "price",
+              "value": "1200",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Администратор — проверка каталога",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/catalog"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Услуга видна\", () => pm.expect(pm.response.text()).to.include(\"NewmanQA51\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Администратор — выход",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/logout",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "csrf_token",
+              "value": "{{csrf}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Администратор — кабинет закрыт",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/dashboard"
+      },
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 302\", () => pm.response.to.have.status(302));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
