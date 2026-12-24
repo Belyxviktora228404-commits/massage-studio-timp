@@ -4,9 +4,29 @@
 <div class="hero"><form method="post" class="stack">{{ csrf() }}
 <small>Студия массажа</small><h1>{{ title }}</h1>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<label>Логин<input name="username" maxlength="40" autocomplete="username" required {% if register %}minlength="3" pattern="[A-Za-z0-9._\-]+" placeholder="Латиница, цифры, точка, дефис или _"{% endif %}></label>
-{% if register %}<label>Телефон по желанию<input name="phone" type="tel" placeholder="+70000000000" pattern="\+?[0-9]{10,15}"></label>{% endif %}
-<label>Пароль<input name="password" type="password" maxlength="128" required {% if register %}minlength="8" placeholder="От 8 символов" autocomplete="new-password"{% else %}autocomplete="current-password"{% endif %}></label>
+{% if register %}
+<div class="reg-field">
+  <label for="username">Логин</label>
+  <input id="username" name="username" required minlength="3" maxlength="40" pattern="[A-Za-z0-9._\-]+" autocomplete="username" autocapitalize="none" placeholder="anna_25" aria-describedby="username-hint username-error">
+  <span id="username-hint">3–40 символов. Латинские буквы, цифры, точка, дефис и знак _</span>
+  <span id="username-error" aria-live="polite"></span>
+</div>
+<div class="reg-field">
+  <label for="phone">Телефон (необязательно)</label>
+  <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+79991234567" pattern="\+?[0-9]{10,15}" aria-describedby="phone-hint phone-error">
+  <span id="phone-hint">10–15 цифр без пробелов и скобок. Можно начать с «+», например +79991234567.</span>
+  <span id="phone-error" aria-live="polite"></span>
+</div>
+<div class="reg-field">
+  <label for="password">Пароль</label>
+  <input id="password" name="password" type="password" minlength="8" maxlength="128" required autocomplete="new-password" aria-describedby="password-hint password-error">
+  <span id="password-hint">8–128 символов. Пароль не может состоять только из пробелов.</span>
+  <span id="password-error" aria-live="polite"></span>
+</div>
+{% else %}
+<label>Логин<input name="username" maxlength="40" autocomplete="username" required></label>
+<label>Пароль<input name="password" type="password" maxlength="128" required autocomplete="current-password"></label>
+{% endif %}
 <button>{{ 'Создать профиль' if register else 'Войти' }}</button>
 <a href="{{ '/login' if register else '/register' }}">{{ 'Уже есть профиль? Войти' if register else 'Создать профиль клиента' }}</a>
 </form><img src="/static/studio.svg" alt=""></div>

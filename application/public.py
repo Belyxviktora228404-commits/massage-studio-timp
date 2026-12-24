@@ -4,7 +4,7 @@ from flask import Blueprint, abort, flash, redirect, render_template, request
 from flask_login import current_user, login_required
 
 from .models import Plan, Technique, User, db
-from .security import audit, encrypt, end_session, hasher, password_matches, start_session
+from .security import audit, encrypt, end_session, hash_new_password, password_matches, start_session
 
 public = Blueprint("public", __name__)
 
@@ -32,13 +32,12 @@ def register():
         phone = request.form.get("phone", "").strip()
         if not re.fullmatch(r"[a-z0-9._-]{3,40}", name):
             abort(400, "Укажите от 3 до 40 латинских букв, цифр, точек, дефисов или подчёркиваний.")
-        if not 8 <= len(password) <= 128 or not password.strip():
-            abort(400, "Пароль должен содержать от 8 до 128 символов.")
+        password_hash = hash_new_password(password)
         if phone and not re.fullmatch(r"\+?[0-9]{10,15}", phone):
             abort(400, "Укажите от 10 до 15 цифр номера телефона без пробелов.")
         if User.query.filter_by(username=name).first():
             abort(409, "Выберите другой логин.")
-        user = User(username=name, role="client", password_hash=hasher.hash(password),
+        user = User(username=name, role="client", password_hash=password_hash,
                     phone_encrypted=encrypt(phone) if phone else None)
         db.session.add(user)
         db.session.flush()
@@ -56,7 +55,8 @@ def login():
     if request.method == "POST":
         name = request.form.get("username", "").strip().lower()
         password = request.form.get("password", "")
-        user = User.query.filter_by(username=name).first() if len(name) <= 40 else None
+        # Сброс пароля должен отозвать и сеанс, создаваемый при одновременном входе.
+        user = User.query.filter_by(username=name).with_for_update(read=True).first() if len(name) <= 40 else None
         if len(password) > 128 or not password_matches(user, password) or not user.active:
             audit("login", outcome="denied", user_id=user.id if user else None)
             db.session.commit()

@@ -6,7 +6,7 @@ from .models import (
     Appointment, AuditEvent, Contraindication, Employee, EmployeeTechnique, Plan, Session, Shift,
     Subscription, SubscriptionEvent, Technique, User, db, now,
 )
-from .security import allowed
+from .security import allowed, hash_new_password
 from .visits import agenda, done
 
 admin = Blueprint("admin", __name__, url_prefix="/admin")
@@ -22,6 +22,21 @@ def index():
 @allowed("admin")
 def users():
     return render_template("users.html", rows=User.query.order_by(User.id).paginate(per_page=20))
+
+
+@admin.post("/users/<int:id>/reset-password")
+@allowed("admin")
+def reset_password(id):
+    user = fetch(User, id, lock=True)
+    if user.role == "admin":
+        abort(403)
+    password = request.form.get("password", "")
+    if password != request.form.get("confirmation"):
+        abort(400, "Пароли не совпадают.")
+    user.password_hash = hash_new_password(password)
+    Session.query.filter_by(user_id=id, revoked_at=None).update({"revoked_at": now()})
+    return done("user.password.reset", id, f"Пароль для {user.username} изменён. Прежние сеансы завершены.",
+                "/admin/users")
 
 
 @admin.post("/users/<int:id>")

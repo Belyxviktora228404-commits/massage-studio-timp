@@ -59,6 +59,11 @@ progress {accent-color:var(--ink); width:45%}
 summary {padding:10px 0}
 .stack {display:grid; gap:18px; margin:20px 0; max-width:480px}
 .stack h1 {margin:0 0 12px}
+.reg-field {min-width:0}
+.reg-field span {display:block; font-size:14px; line-height:1.4; color:#486258}
+.reg-field span:not(:empty) {margin-top:7px}
+.reg-field input[aria-invalid=true] {border-color:#a0391f; background:#fff8f4}
+.reg-field [aria-live] {color:#963419; font-weight:600}
 .narrow {max-width:720px; margin:40px auto}
 .note {white-space:pre-wrap; overflow-wrap:anywhere}
 input,select,textarea {display:block; width:100%; min-width:0; padding:12px; font:400 16px/1.35 "Segoe UI",sans-serif; color:inherit; border:1px solid #9cad9d; border-radius:11px; background:white; margin-top:5px}

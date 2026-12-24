@@ -9,9 +9,17 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from ipaddress import ip_address
 
-ROOT = Path(os.environ["LOCALAPPDATA"]) / "MassageStudioBT51"
-ROOT.mkdir(exist_ok=True)
 os.chdir(Path(__file__).parent)
+# A packaged Windows app can virtualize LocalAppData. Pin the physical directory
+# locally when Explorer and the installer see different copies of the profile.
+root_file = Path(".venv/studio-root.txt")
+if root_file.is_file():
+    ROOT = Path(root_file.read_text(encoding="utf-8-sig").strip())
+    if not ROOT.is_absolute() or not (ROOT / ".env").is_file():
+        raise SystemExit(f"Studio data directory unavailable. Check {root_file.resolve()}")
+else:
+    ROOT = Path(os.environ["LOCALAPPDATA"]) / "MassageStudioBT51"
+ROOT.mkdir(exist_ok=True)
 ENV = ROOT / ".env"
 os.environ["STUDIO_ENV"] = str(ENV)
 DATA = ROOT / "data"
@@ -60,26 +68,41 @@ def portable_postgres():
         bundle.extractall(ROOT / "pgsql", filter="data")
 
 
-def database():
+def database(*, initialize=False):
     import psycopg2
     from dotenv import dotenv_values
     from urllib.parse import urlparse
     url = dotenv_values(ENV)["DATABASE_URL"]
-    if not DATA.exists():
-        pw = ROOT / "init.pw"
-        try:
-            pw.write_text(secrets.token_urlsafe(32), encoding="ascii")
-            subprocess.run([BIN / "initdb.exe", "-D", DATA, "-U", "postgres",
-                            "-A", "scram-sha-256", "--pwfile", pw, "-E", "UTF8", "--locale=C"], check=True)
-            pw.rename(ROOT / "owner.pw")
-        finally:
-            pw.unlink(missing_ok=True)
     try:
         conn = psycopg2.connect(url.replace("+psycopg2", ""), connect_timeout=2)
-        conn.close()
-        return
     except psycopg2.OperationalError:
         pass
+    else:
+        conn.close()
+        return
+    if not DATA.exists():
+        if (ROOT / "owner.pw").exists():
+            raise SystemExit(f"Existing database directory is unavailable: {DATA}. Check access or restore it.")
+        if not initialize:
+            raise SystemExit("Database not initialized. Run first-run.cmd to finish installation.")
+        pw = ROOT / "init.pw"
+        try:
+            file = pw.open("x", encoding="ascii")
+        except FileExistsError:
+            raise SystemExit("Database setup is already running or was interrupted. Check init.pw.") from None
+        try:
+            with file:
+                file.write(secrets.token_urlsafe(32))
+            subprocess.run([BIN / "initdb.exe", "-D", DATA, "-U", "postgres",
+                            "-A", "scram-sha-256", "--pwfile", pw, "-E", "UTF8", "--locale=C"],
+                           check=True, stdout=subprocess.DEVNULL)
+            pw.rename(ROOT / "owner.pw")
+        except subprocess.CalledProcessError:
+            raise SystemExit("PostgreSQL setup failed. See the initdb error above.") from None
+        finally:
+            pw.unlink(missing_ok=True)
+    if not (DATA / "PG_VERSION").is_file() or not (ROOT / "owner.pw").is_file():
+        raise SystemExit(f"Incomplete PostgreSQL installation. Check {ROOT} before continuing.")
     if not (DATA / "postmaster.pid").exists():
         with (ROOT / "postgres.log").open("ab") as log:
             subprocess.Popen([BIN / "postgres.exe", "-D", DATA, "-p", str(PORT), "-h", "127.0.0.1"],
@@ -135,7 +158,7 @@ if __name__ == "__main__":
         configure()
     if not ENV.exists():
         raise SystemExit("Run setup.ps1 first")
-    database()
+    database(initialize=action in ("setup", "db"))
     if action == "setup":
         for task in ("database.init_db", "database.seed"):
             subprocess.run([sys.executable, "-m", task], check=True)

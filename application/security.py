@@ -16,6 +16,12 @@ hasher = PasswordHasher()
 _dummy_hash = hasher.hash(token_urlsafe())
 
 
+def hash_new_password(password):
+    if not 8 <= len(password) <= 128 or not password.strip():
+        abort(400, "Пароль должен содержать от 8 до 128 символов.")
+    return hasher.hash(password)
+
+
 def password_matches(user, candidate):
     try:
         # Даже при отсутствии логина выполняем проверку Argon2.

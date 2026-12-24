@@ -1,4 +1,5 @@
 """Фабрика Flask. Значения окружения процесса имеют приоритет над .env."""
+import mimetypes
 import os
 from datetime import timedelta
 
@@ -15,6 +16,8 @@ from .security import audit, load_user
 
 
 def create_app(config=None):
+    # Windows может сопоставить .js с text/plain, который блокируется при nosniff.
+    mimetypes.add_type("text/javascript", ".js")
     env = {**dotenv_values(os.getenv("STUDIO_ENV", ".env"), encoding="utf-8-sig",
                            interpolate=False), **os.environ}
     app = Flask(__name__)
