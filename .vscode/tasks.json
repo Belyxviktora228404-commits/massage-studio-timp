@@ -1,0 +1,51 @@
+{
+  "version": "2.0.0",
+  "options": { "cwd": "${workspaceFolder}" },
+  "tasks": [
+    {
+      "label": "Студия — сайт и DBeaver",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "studio-launch.cmd", "all"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Студия — первый запуск",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "first-run.cmd"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Студия — открыть сайт",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "start.cmd"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Студия — открыть DBeaver",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "open-database.cmd"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Студия — показать демопароль",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/d", "/c", "show-password.cmd"],
+      "presentation": { "panel": "new", "close": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Студия — тесты",
+      "type": "process",
+      "command": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+      "args": ["-c", "import local, pytest; local.database(); raise SystemExit(pytest.main(['tests', '-q']))"],
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}
